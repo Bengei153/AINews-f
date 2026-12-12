@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { trackEvent } from '../api/analytics';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Course } from '../types/api';
@@ -22,6 +23,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
       {course.thumbnailUrl && (
         <a
           href={course.externalUrl}
+          onClick={() => trackEvent('OutboundClick', 'Course', course.id)}
           target="_blank"
           rel="noopener noreferrer"
           className="content-card__media"
@@ -45,7 +47,8 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
               <span className={`pricing-badge pricing-badge--inline ${priceModifier}`}>{priceLabel}</span>
             )}
           </div>
-          <a href={course.externalUrl} target="_blank" rel="noopener noreferrer" className="block">
+          <a href={course.externalUrl}
+          onClick={() => trackEvent('OutboundClick', 'Course', course.id)} target="_blank" rel="noopener noreferrer" className="block">
             <h3 className="content-card__title font-serif">{course.title}</h3>
           </a>
           <p className="content-card__summary line-clamp-3">{course.description}</p>
@@ -64,6 +67,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
           />
           <a
             href={course.externalUrl}
+          onClick={() => trackEvent('OutboundClick', 'Course', course.id)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1 content-card__eyebrow--link"

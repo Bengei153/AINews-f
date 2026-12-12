@@ -18,7 +18,10 @@ import {
   OwnedCreatedPage,
 } from '../api/createdPages';
 import { usePremiumStatus } from '../hooks/usePremiumStatus';
+import { useMarkTaster } from '../hooks/useMarkTaster';
+import { useOnboarding } from '../hooks/useOnboarding';
 import { PremiumUpsell } from '../components/PremiumUpsell';
+import { MarkTasterBanner, MarkBuildUpsell } from '../components/MarkTaster';
 import { MarkChatPanel } from '../components/MarkChatPanel';
 import { PageWizardForm } from '../components/PageWizardForm';
 import { CreatedPagePreview } from '../components/CreatedPagePreview';
@@ -44,13 +47,20 @@ export const CreatePage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isPremium, isLoading: isLoadingPremium } = usePremiumStatus();
+  const { status: taster, isLoading: isLoadingTaster } = useMarkTaster();
+
+  // Someone who is not Premium can still chat with Mark until their free messages run out. Once the workspace is
+  // open it stays open (the last reply must stay on screen) even if a background refresh then says "none left";
+  // the chat box locks itself instead.
+  const tasterOpenRef = useRef(false);
+  if (!isPremium && taster && taster.left > 0) tasterOpenRef.current = true;
 
   // The id of a page Mark created during THIS session. The URL changes from /create/new to
   // /create/<id> after Mark's first reply, and remembering the id lets the workspace keep the
   // same instance (and so the same conversation) across that change instead of starting over.
   const [createdId, setCreatedId] = useState<string | null>(null);
 
-  if (isLoadingPremium) {
+  if (isLoadingPremium || (!isPremium && isLoadingTaster)) {
     return (
       <div className="flex justify-center py-24">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent"></div>
@@ -58,11 +68,22 @@ export const CreatePage: React.FC = () => {
     );
   }
 
-  if (!isPremium) {
-    return <PremiumUpsell context="build a project page" />;
+  if (!isPremium && !tasterOpenRef.current) {
+    return (
+      <PremiumUpsell
+        context={taster ? 'keep chatting with Mark' : 'build a project page'}
+        intro={
+          taster
+            ? "You've used your free messages with Mark. Premium gives you unlimited chat, and Mark builds and publishes your project page for you."
+            : undefined
+        }
+      />
+    );
   }
 
-  if (!pageId) return <StudioStart />;
+  const tasterInfo = isPremium ? null : { limit: taster?.limit ?? 10, initialLeft: taster?.left ?? 0 };
+
+  if (!pageId) return <StudioStart taster={tasterInfo} />;
 
   const isFresh = pageId === 'new';
   const initialPrompt = (location.state as { prompt?: string } | null)?.prompt;
@@ -72,6 +93,7 @@ export const CreatePage: React.FC = () => {
       key={isFresh || pageId === createdId ? 'session' : pageId}
       pageId={isFresh ? null : pageId}
       initialPrompt={isFresh ? initialPrompt : undefined}
+      taster={tasterInfo}
       onPromptConsumed={() => navigate(location.pathname, { replace: true, state: null })}
       onCreated={(id) => {
         setCreatedId(id);
@@ -90,7 +112,7 @@ const STARTER_IDEAS = [
   'A free template pack for…',
 ];
 
-const StudioStart: React.FC = () => {
+const StudioStart: React.FC<{ taster: TasterInfo | null }> = ({ taster }) => {
   const [prompt, setPrompt] = useState('');
   const [title, setTitle] = useState('');
   const [showForm, setShowForm] = useState(false);
@@ -155,15 +177,23 @@ const StudioStart: React.FC = () => {
         <button type="button" className="bench-link" onClick={() => navigate('/create/new')}>
           <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" /> Just open the chat
         </button>
-        <button type="button" className="bench-link" onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
-          <FileEdit className="w-3.5 h-3.5" aria-hidden="true" /> Prefer a form? Start with a title
-        </button>
+        {!taster && (
+          <button type="button" className="bench-link" onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
+            <FileEdit className="w-3.5 h-3.5" aria-hidden="true" /> Prefer a form? Start with a title
+          </button>
+        )}
         <Link to="/my-pages" className="bench-link">
           ← My pages
         </Link>
       </div>
 
-      {showForm && (
+      {taster && (
+        <div className="studio-start__taster">
+          <MarkTasterBanner left={taster.initialLeft} limit={taster.limit} />
+        </div>
+      )}
+
+      {showForm && !taster && (
         <form
           className="studio-start__form"
           onSubmit={(e) => {
@@ -189,7 +219,14 @@ const StudioStart: React.FC = () => {
 
 // --- Workspace -------------------------------------------------------------
 
+/** Set while the person is on the free taster (not Premium): how many messages they had when this page opened. */
+interface TasterInfo {
+  limit: number;
+  initialLeft: number;
+}
+
 interface StudioWorkspaceProps {
+  taster: TasterInfo | null;
   /** Null while it is still a brand-new conversation with no page behind it. */
   pageId: string | null;
   initialPrompt?: string;
@@ -197,13 +234,27 @@ interface StudioWorkspaceProps {
   onCreated: (pageId: string) => void;
 }
 
-const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({ pageId, initialPrompt, onPromptConsumed, onCreated }) => {
+const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({ pageId, initialPrompt, taster, onPromptConsumed, onCreated }) => {
   const queryClient = useQueryClient();
   const [stageTab, setStageTab] = useState<'preview' | 'details'>('preview');
   const [mobileView, setMobileView] = useState<'chat' | 'preview' | 'details'>('chat');
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [notice, setNotice] = useState<string | null>(null);
   const [buildNote, setBuildNote] = useState<string | null>(null);
+
+  // Free taster: how many messages are left (counted down locally after each reply) and whether Mark has just
+  // reached the point where building needs Premium.
+  const [tasterLeft, setTasterLeft] = useState<number | null>(taster ? taster.initialLeft : null);
+  const [showBuildUpsell, setShowBuildUpsell] = useState(false);
+  const isTaster = taster !== null;
+
+  const { markStep } = useOnboarding();
+
+  const handleMarkResult = (result: MarkChatResponse) => {
+    markStep('mark');
+    if (typeof result.tasterMessagesLeft === 'number') setTasterLeft(result.tasterMessagesLeft);
+    if (result.buildNeedsPremium) setShowBuildUpsell(true);
+  };
 
   const { data: page, isLoading, isError } = useQuery({
     queryKey: ['owned-page', pageId],
@@ -377,7 +428,13 @@ const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({ pageId, initialPrompt
               {buildNote}
             </span>
           )}
-          {page && !canPublish && !isPublished && <span className="studio__hint">Add a link or build a page to publish</span>}
+          {page && !isTaster && !canPublish && !isPublished && <span className="studio__hint">Add a link or build a page to publish</span>}
+          {isTaster ? (
+            <Link to="/premium" className="btn-primary btn-primary--small">
+              Upgrade to build &amp; publish
+            </Link>
+          ) : (
+            <>
           {page?.canUndoBuild && !isBuilding && (
             <button
               type="button"
@@ -430,6 +487,8 @@ const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({ pageId, initialPrompt
               {publishMutation.isPending ? 'Publishing…' : 'Publish'}
             </button>
           )}
+            </>
+          )}
         </div>
       </header>
 
@@ -459,6 +518,8 @@ const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({ pageId, initialPrompt
               <small>Your project-page assistant</small>
             </div>
           </div>
+          {isTaster && tasterLeft !== null && tasterLeft > 0 && taster && <MarkTasterBanner left={tasterLeft} limit={taster.limit} />}
+          {isTaster && showBuildUpsell && <MarkBuildUpsell />}
           {/* Existing pages wait for their data first, so Mark can report exactly what each reply changed. */}
           {pageId && isLoading ? (
             <div className="studio__loading" role="status">
@@ -471,6 +532,14 @@ const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({ pageId, initialPrompt
               onPageUpdated={handleMarkUpdate}
               initialPrompt={initialPrompt}
               onPromptConsumed={onPromptConsumed}
+              onResult={handleMarkResult}
+              lockedNotice={
+                isTaster && tasterLeft === 0 ? (
+                  <p>
+                    You've used your free messages. <Link to="/premium">Go Premium</Link> to keep chatting and have Mark build this page.
+                  </p>
+                ) : undefined
+              }
             />
           )}
         </section>
@@ -500,6 +569,15 @@ const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({ pageId, initialPrompt
           <div className="studio__stage-body">
             {stageTab === 'preview' ? (
               <CreatedPagePreview page={page ?? null} device={device} />
+            ) : isTaster ? (
+              <div className="studio-preview__empty">
+                <FileEdit className="w-8 h-8" aria-hidden="true" />
+                <h3 className="font-serif">Editing details is part of Premium</h3>
+                <p>Keep chatting with Mark and watch the preview fill in. Upgrade when you're ready to edit, build and publish.</p>
+                <Link to="/premium" className="btn-primary btn-primary--small">
+                  Go Premium
+                </Link>
+              </div>
             ) : page ? (
               <div className="studio__details">
                 <PageWizardForm page={page} isSaving={saveMutation.isPending} onSave={(payload) => saveMutation.mutate(payload)} />

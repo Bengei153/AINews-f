@@ -8,6 +8,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import ReactMarkdown from 'react-markdown';
 import { getTutorialBySlug, incrementTutorialView, deleteTutorial } from '../api/tutorials';
+import { trackEvent } from '../api/analytics';
 import { ArrowLeft, Eye, GraduationCap, AlertCircle, Trash2 } from 'lucide-react';
 import { DifficultyLevel } from '../types/api';
 import { useAuth } from '../store/authStore';
@@ -35,6 +36,7 @@ export const TutorialDetailPage: React.FC = () => {
     const key = `viewed-tutorial:${tutorial.slug}`;
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, '1');
+    trackEvent('ContentView', 'Tutorial', tutorial.id);
     incrementTutorialView(tutorial.slug).catch(() => {});
   }, [tutorial?.slug]);
 

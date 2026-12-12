@@ -8,6 +8,8 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import ReactMarkdown from 'react-markdown';
 import { getArticleBySlug, incrementArticleView, deleteArticle } from '../api/articles';
+import { trackEvent } from '../api/analytics';
+import { useOnboarding } from '../hooks/useOnboarding';
 import { useAuth } from '../store/authStore';
 import { Clock, Bookmark, ArrowLeft, ExternalLink, Globe, BookOpen, AlertCircle, Eye, Trash2 } from 'lucide-react';
 import { ArticlePillar } from '../types/api';
@@ -27,6 +29,7 @@ export const ArticleDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { user, bookmarks, toggleBookmark } = useAuth();
+  const { markStep } = useOnboarding();
 
   // Fetch article detailed data using TanStack Query
   const { data: article, isLoading, error } = useQuery({
@@ -42,10 +45,15 @@ export const ArticleDetailPage: React.FC = () => {
   // means a refresh or revisit within the same tab session won't inflate
   // the count, but a genuinely new visit (or new tab) will.
   React.useEffect(() => {
+    if (article) markStep('read');
+  }, [article?.slug]);
+
+  React.useEffect(() => {
     if (!article) return;
     const key = `viewed:${article.slug}`;
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, '1');
+    trackEvent('ContentView', 'Article', article.id);
     incrementArticleView(article.slug).catch(() => {
       // Non-critical — a failed view-count ping shouldn't disrupt reading.
     });
@@ -58,7 +66,8 @@ export const ArticleDetailPage: React.FC = () => {
     }
     if (!article) return;
     try {
-      await toggleBookmark(article.id);
+      const nowSaved = await toggleBookmark(article.id);
+      if (nowSaved) markStep('save');
     } catch (err: any) {
       alert(err.detail || 'Failed to toggle bookmark.');
     }

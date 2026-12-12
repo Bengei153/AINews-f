@@ -10,9 +10,11 @@ import { initiatePremiumCheckout } from '../api/premium';
 interface PremiumUpsellProps {
   /** What they were trying to do, worked into the headline — e.g. "build a project page", "chat with Mark". */
   context: string;
+  /** Replaces the default paragraph under the headline, e.g. to explain why the free taster ended. */
+  intro?: string;
 }
 
-export const PremiumUpsell: React.FC<PremiumUpsellProps> = ({ context }) => {
+export const PremiumUpsell: React.FC<PremiumUpsellProps> = ({ context, intro }) => {
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,8 +40,8 @@ export const PremiumUpsell: React.FC<PremiumUpsellProps> = ({ context }) => {
       <div className="space-y-2">
         <h2 className="font-serif text-2xl font-bold text-stone-900">Go Premium to {context}</h2>
         <p className="text-sm text-stone-500 leading-relaxed">
-          Premium members can publish a page for anything they've built with AI — chat it through with Mark, or fill
-          it in yourself, then share a link people can actually try, download, or connect to.
+          {intro ??
+            "Premium members can publish a page for anything they've built with AI — chat it through with Mark, or fill it in yourself, then share a link people can actually try, download, or connect to."}
         </p>
       </div>
 

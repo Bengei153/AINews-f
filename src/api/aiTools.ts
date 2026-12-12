@@ -74,8 +74,9 @@ export const createAiTool = async (payload: CreateAiToolPayload): Promise<string
   return response.data;
 };
 
-// Make one published tool the "Featured Tool of the Day" (admin). Clears the previous one.
-export const setFeaturedTool = async (toolId: string): Promise<void> => {
+// Make one published tool the "Featured Tool of the Day" (admin). Clears the previous one. The pick stays for
+// `days` days (the daily rotation leaves it alone until then).
+export const setFeaturedTool = async (toolId: string, days = 3): Promise<void> => {
   if (isDemoMode()) {
     await simulateNetworkDelay();
     const tools = MockDatabase.getAiTools();
@@ -86,7 +87,7 @@ export const setFeaturedTool = async (toolId: string): Promise<void> => {
     return;
   }
 
-  await apiClient.post(`/ai-tools/${toolId}/feature`);
+  await apiClient.post(`/ai-tools/${toolId}/feature`, null, { params: { days } });
 };
 
 // --- Admin: "Add more tools" + review of any drafts ------------------------

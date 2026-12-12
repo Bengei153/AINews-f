@@ -11,6 +11,7 @@ import { NewsletterSignup } from './NewsletterSignup';
 import { StreakBadge } from './StreakBadge';
 import { NotificationBell } from './NotificationBell';
 import { useExperience, useNavigationDialog } from '../hooks/useExperience';
+import { trackSiteVisit } from '../api/analytics';
 import { BookOpen, Compass, Home, Layers } from 'lucide-react';
 
 type ThemeMode = 'light' | 'dark';
@@ -34,6 +35,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   useExperience(location.pathname);
   useNavigationDialog(isMobileMenuOpen, () => setIsMobileMenuOpen(false));
   useEffect(() => { setIsMobileMenuOpen(false); }, [location.pathname]);
+  // One "visit" per browser session, for the admin analytics.
+  useEffect(() => { trackSiteVisit(); }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

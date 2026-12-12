@@ -17,6 +17,8 @@ import { getCourses } from '../api/courses';
 import { ArticleCard } from '../components/ArticleCard';
 import { ToolCard } from '../components/ToolCard';
 import { CourseCard } from '../components/CourseCard';
+import { OnboardingChecklist } from '../components/OnboardingChecklist';
+import { useOnboarding } from '../hooks/useOnboarding';
 import {
   ArrowRight,
   BookOpen,
@@ -33,6 +35,7 @@ import { Article } from '../types/api';
 
 export const HomePage: React.FC = () => {
   const { user, bookmarks } = useAuth();
+  const { isVisible: showGuide } = useOnboarding();
 
   const { data: recentArticles, isLoading: isArticlesLoading, isError: articlesError, refetch: retryArticles } = useQuery({
     queryKey: ['recent-articles'],
@@ -101,8 +104,10 @@ export const HomePage: React.FC = () => {
   return (
     <div className="home-page discovery-home">
       <DiscoveryHero article={visibleRecentArticles[0]} />
-      <LearningProgress />
-      <DiscoveryPaths />
+      {/* Members see one thing at a time: the quick-start guide until they hide it, then their learning progress.
+          The "where to begin" journey cards are for people who haven't signed up yet. */}
+      {user && (showGuide ? <OnboardingChecklist /> : <LearningProgress />)}
+      {!user && <DiscoveryPaths />}
 
       <div className="content-layout">
         <div className="content-layout__main">
@@ -283,6 +288,7 @@ export const HomePage: React.FC = () => {
             </section>
           )}
 
+          {!user && (
           <section className="sidebar-panel">
             <h2 className="font-serif">
               <HelpCircle className="w-4 h-4" />
@@ -311,9 +317,11 @@ export const HomePage: React.FC = () => {
               </Link>
             </div>
           </section>
+          )}
         </aside>
       </div>
 
+      {!user && (
       <section className="dark-cta-panel">
         <div>
           <div className="section-kicker section-kicker--dark">
@@ -338,6 +346,7 @@ export const HomePage: React.FC = () => {
           </Link>
         </div>
       </section>
+      )}
     </div>
   );
 };

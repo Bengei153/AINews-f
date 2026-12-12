@@ -7,6 +7,7 @@ import React from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { getVideoBySlug, incrementVideoView, deleteVideo } from '../api/videos';
+import { trackEvent } from '../api/analytics';
 import { ArrowLeft, Eye, ExternalLink, AlertCircle, Trash2, Sparkles } from 'lucide-react';
 import { useAuth } from '../store/authStore';
 import { ShareMenu } from '../components/ShareMenu';
@@ -27,6 +28,7 @@ export const VideoDetailPage: React.FC = () => {
     const key = `viewed-video:${video.slug}`;
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, '1');
+    trackEvent('ContentView', 'Video', video.id);
     incrementVideoView(video.slug).catch(() => {});
   }, [video?.slug]);
 

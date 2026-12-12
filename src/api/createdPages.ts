@@ -163,7 +163,28 @@ export interface MarkChatResponse {
   };
   /** Set when Mark just started building the page this turn. */
   buildInstruction?: string | null;
+  /** Free taster only: how many free messages are left after this one. Null for Premium members. */
+  tasterMessagesLeft?: number | null;
+  /** Free taster only: Mark wanted to build or change the page, but building is Premium. Nothing was started. */
+  buildNeedsPremium?: boolean;
 }
+
+export interface MarkTasterStatus {
+  isPremium: boolean;
+  limit: number;
+  used: number;
+  left: number;
+}
+
+// Premium members chat freely; everyone else gets a one-off free taster. This says which, and how much is left.
+export const getMarkTasterStatus = async (): Promise<MarkTasterStatus> => {
+  if (isDemoMode()) {
+    await simulateNetworkDelay();
+    return { isPremium: false, limit: 10, used: 0, left: 10 };
+  }
+  const response = await apiClient.get<MarkTasterStatus>('/created-pages/mark/taster');
+  return response.data;
+};
 
 // pageId null starts a brand-new page on the first message.
 export const sendMarkChatMessage = async (

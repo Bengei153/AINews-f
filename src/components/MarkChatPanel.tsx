@@ -26,6 +26,10 @@ interface MarkChatPanelProps {
   initialPrompt?: string;
   /** Lets the parent clear the prompt from the URL state once it has been sent. */
   onPromptConsumed?: () => void;
+  /** Called with every full reply, so the parent can track the free taster and the "building needs Premium" moment. */
+  onResult?: (result: MarkChatResponse) => void;
+  /** Free taster used up: the box is disabled and this explains why / how to continue. */
+  lockedNotice?: React.ReactNode;
 }
 
 const GREETING =
@@ -81,7 +85,7 @@ const saveMessages = (pageId: string | null, messages: StudioMessage[]) => {
   }
 };
 
-export const MarkChatPanel: React.FC<MarkChatPanelProps> = ({ pageId, pageSnapshot, onPageUpdated, initialPrompt, onPromptConsumed }) => {
+export const MarkChatPanel: React.FC<MarkChatPanelProps> = ({ pageId, pageSnapshot, onPageUpdated, initialPrompt, onPromptConsumed, onResult, lockedNotice }) => {
   const [messages, setMessages] = useState<StudioMessage[]>(() => loadMessages(pageId) ?? [{ role: 'assistant', content: GREETING }]);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -110,7 +114,7 @@ export const MarkChatPanel: React.FC<MarkChatPanelProps> = ({ pageId, pageSnapsh
   const send = useCallback(
     async (text: string) => {
       const trimmed = text.trim();
-      if (!trimmed || isSending) return;
+      if (!trimmed || isSending || lockedNotice) return;
 
       const history: MarkChatTurn[] = messages.map(({ role, content }) => ({ role, content }));
       const before = pageSnapshot;
@@ -125,13 +129,14 @@ export const MarkChatPanel: React.FC<MarkChatPanelProps> = ({ pageId, pageSnapsh
         const result = await sendMarkChatMessage(pageId, history, trimmed);
         setMessages((prev) => [...prev, { role: 'assistant', content: result.reply, changes: describeChanges(before, result.page) }]);
         onPageUpdated(result.pageId, result.page);
+        onResult?.(result);
       } catch (err: any) {
         setError(err?.detail || "Mark didn't respond — try again.");
       } finally {
         setIsSending(false);
       }
     },
-    [isSending, messages, pageId, pageSnapshot, onPageUpdated]
+    [isSending, messages, pageId, pageSnapshot, onPageUpdated, onResult]
   );
 
   // The start screen hands over what the builder typed there; send it as the first message.
@@ -218,6 +223,8 @@ export const MarkChatPanel: React.FC<MarkChatPanelProps> = ({ pageId, pageSnapsh
         </p>
       )}
 
+      {lockedNotice && <div className="studio-chat__locked">{lockedNotice}</div>}
+
       <form
         className="studio-chat__composer"
         onSubmit={(e) => {
@@ -233,9 +240,9 @@ export const MarkChatPanel: React.FC<MarkChatPanelProps> = ({ pageId, pageSnapsh
           rows={1}
           placeholder={pageId ? 'Ask Mark to change something…' : 'Describe what you built…'}
           aria-label="Message to Mark"
-          disabled={isSending}
+          disabled={isSending || !!lockedNotice}
         />
-        <button type="submit" className="studio-chat__send" disabled={isSending || !input.trim()} aria-label="Send">
+        <button type="submit" className="studio-chat__send" disabled={isSending || !input.trim() || !!lockedNotice} aria-label="Send">
           {isSending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <ArrowUp className="w-4 h-4" aria-hidden="true" />}
         </button>
       </form>

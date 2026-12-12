@@ -23,6 +23,7 @@ import { EarnStoryDiscoveryPanel } from '../../components/EarnStoryDiscoveryPane
 import { PremiumSubscribersPanel } from '../../components/PremiumSubscribersPanel';
 import { BenchmarksAdminPanel } from '../../components/BenchmarksAdminPanel';
 import { AnnouncementAdminPanel } from '../../components/AnnouncementAdminPanel';
+import { AnalyticsDashboardPanel } from '../../components/AnalyticsDashboardPanel';
 import { ShieldCheck, Layers, Clipboard, Radio, Calendar, Plus, ExternalLink, Sliders, CheckSquare, Sparkles, Loader2, BookOpen, Mail, GraduationCap, Trash2, PlayCircle, Search, Cpu } from 'lucide-react';
 import { DifficultyLevel, AiProvider, AiTask } from '../../types/api';
 
@@ -44,7 +45,7 @@ const primaryButtonClass =
 
 export const AdminPage: React.FC = () => {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState<'queue' | 'article' | 'tool' | 'earn-story' | 'premium' | 'taxonomy' | 'tutorial' | 'video' | 'course' | 'ai-settings' | 'ingestion' | 'benchmarks' | 'announcements'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'article' | 'tool' | 'earn-story' | 'premium' | 'taxonomy' | 'tutorial' | 'video' | 'course' | 'ai-settings' | 'ingestion' | 'benchmarks' | 'announcements' | 'analytics'>('queue');
   const [focusRunId, setFocusRunId] = useState<string | null>(null);
   const clearFocusRun = useCallback(() => setFocusRunId(null), []);
 
@@ -699,6 +700,20 @@ export const AdminPage: React.FC = () => {
           aria-selected={activeTab === 'benchmarks'}
         >
           Benchmarks
+        </button>
+        <button
+          onClick={() => setActiveTab('analytics')}
+          className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg whitespace-nowrap transition-colors ${
+            activeTab === 'analytics'
+              ? 'bg-stone-900 text-white shadow-sm'
+              : 'text-stone-500 hover:text-stone-950 hover:bg-stone-50'
+          }`}
+          id="admin-tab-analytics"
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'analytics'}
+        >
+          Analytics
         </button>
         <button
           onClick={() => setActiveTab('announcements')}
@@ -1887,6 +1902,12 @@ export const AdminPage: React.FC = () => {
       {activeTab === 'announcements' && (
         <div className="max-w-4xl mt-8">
           <AnnouncementAdminPanel onNotify={showNotification} />
+        </div>
+      )}
+      {/* TAB 11: Analytics */}
+      {activeTab === 'analytics' && (
+        <div className="mt-8">
+          <AnalyticsDashboardPanel />
         </div>
       )}
 

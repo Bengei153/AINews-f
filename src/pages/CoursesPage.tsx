@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { PageTip } from '../components/PageTip';
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -83,6 +84,9 @@ export const CoursesPage: React.FC = () => {
 
   return (
     <div className="listing-page animate-in fade-in duration-200">
+      <PageTip id="courses" title="How courses work here">
+        We list courses from other providers and tell you whether each is free or paid. "Start course" opens the provider's own site.
+      </PageTip>
       <div className="listing-header">
         <div className="space-y-3">
           <LearningNavTabs />

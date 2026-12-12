@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useOnboarding } from '../hooks/useOnboarding';
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../store/authStore';
@@ -11,6 +12,7 @@ import { Sliders, Check, User, Mail, Shield, Sparkles, Loader2 } from 'lucide-re
 
 export const ProfilePage: React.FC = () => {
   const { user, updateInterests } = useAuth();
+  const { reset } = useOnboarding();
   
   // Selected interest names state (the backend saves interest NAMES as strings)
   const [selectedNames, setSelectedNames] = useState<string[]>([]);
@@ -193,6 +195,16 @@ export const ProfilePage: React.FC = () => {
             </div>
 
           </form>
+        </div>
+
+        <div className="settings-guide">
+          <div>
+            <strong>Quick start guide</strong>
+            <p>Show the getting-started checklist on your home page again, along with the first-visit tips on each page.</p>
+          </div>
+          <button type="button" className="btn-secondary btn-secondary--small" onClick={() => reset()}>
+            Replay the guide
+          </button>
         </div>
 
       </div>
