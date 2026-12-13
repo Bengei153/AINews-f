@@ -1,0 +1,19 @@
+/*
+ * Tailwind, fenced in.
+ *
+ * The rest of this site is hand-written CSS, but the Bklit chart components (src/vendor/bklit) are written with
+ * Tailwind classes. So Tailwind is loaded in a way that cannot disturb the existing pages:
+ *   - no preflight (no global reset),
+ *   - `source(none)` plus explicit @source lines, so it generates classes ONLY for the chart code
+ *     (it does not scan the rest of the app, so classes used elsewhere don't suddenly start working),
+ *   - everything sits in a cascade layer, which always LOSES to the site's normal (unlayered) CSS.
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+@source '../vendor/bklit';
+
+/* The site switches dark mode with data-theme on <html>, not the OS setting. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

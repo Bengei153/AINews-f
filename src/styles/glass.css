@@ -1,0 +1,90 @@
+/*
+ * Liquid-glass material. The rim-light layer and the optional refraction come from KokonutUI's liquid-glass
+ * primitives (MIT); everything here is plain CSS and uses the site's own colour tokens, so light and dark both work.
+ *
+ * Performance rule: a blur costs paint time in proportion to its area. So the always-visible header uses the
+ * cheap flat blur, and the refracting filter (Chromium only) is reserved for small surfaces that appear briefly.
+ */
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.66);
+  --glass-tint: rgba(20, 60, 45, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(15, 40, 30, 0.06),
+    inset 1px 0 0 rgba(255, 255, 255, 0.5),
+    inset -1px 0 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 14px 2px rgba(255, 255, 255, 0.35);
+  --glass-shadow: 0 18px 40px -16px rgba(16, 28, 22, 0.35), 0 2px 8px rgba(16, 28, 22, 0.08);
+  --glass-solid: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  --glass-bg: rgba(28, 34, 32, 0.62);
+  --glass-tint: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 14px 2px rgba(255, 255, 255, 0.05);
+  --glass-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --glass-solid: #1c2220;
+}
+
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius, 1rem);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 20px)) saturate(1.6);
+  backdrop-filter: blur(var(--glass-blur, 20px)) saturate(1.6);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Browsers with no backdrop blur get a solid panel instead of unreadable see-through text. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass {
+    background: var(--glass-solid);
+  }
+}
+
+.liquid-glass__rim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: var(--glass-rim);
+  pointer-events: none;
+}
+
+.liquid-glass__content {
+  position: relative;
+  z-index: 2;
+}
+
+/* With refraction the bend layer does the blurring, and a parent that also blurs would hide the page from it. */
+.liquid-glass--refract {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: color-mix(in srgb, var(--glass-bg) 55%, transparent);
+}
+
+.liquid-glass__bend {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.liquid-glass__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}

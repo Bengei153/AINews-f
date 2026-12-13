@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../store/authStore';
 import { Sparkles, Bookmark, LogOut, Menu, X, ShieldAlert, Sliders, Moon, Sun, ArrowUpRight } from 'lucide-react';
@@ -12,6 +12,8 @@ import { StreakBadge } from './StreakBadge';
 import { NotificationBell } from './NotificationBell';
 import { useExperience, useNavigationDialog } from '../hooks/useExperience';
 import { trackSiteVisit } from '../api/analytics';
+import { PrimaryNav } from './header/PrimaryNav';
+import { AccountMenu } from './header/AccountMenu';
 import { BookOpen, Compass, Home, Layers } from 'lucide-react';
 
 type ThemeMode = 'light' | 'dark';
@@ -32,9 +34,20 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   useExperience(location.pathname);
   useNavigationDialog(isMobileMenuOpen, () => setIsMobileMenuOpen(false));
   useEffect(() => { setIsMobileMenuOpen(false); }, [location.pathname]);
+  // The header gains a soft shadow once the page scrolls. An IntersectionObserver on a 1px marker at the top
+  // does this without a scroll listener running on every frame.
+  useEffect(() => {
+    const marker = sentinelRef.current;
+    if (!marker || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setIsScrolled(!entry.isIntersecting));
+    observer.observe(marker);
+    return () => observer.disconnect();
+  }, []);
   // One "visit" per browser session, for the admin analytics.
   useEffect(() => { trackSiteVisit(); }, []);
 
@@ -65,6 +78,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     { to: '/benchmarks', label: 'Benchmarks' },
   ];
 
+  // Five links stay in the header bar; Make Money and Benchmarks sit under "More" (see PrimaryNav).
+  const primaryNavItems = navItems.filter((item) => item.to !== '/make-money' && item.to !== '/benchmarks');
+
   const ThemeToggle = ({ compact = false }: { compact?: boolean }) => (
     <button
       type="button"
@@ -80,12 +96,15 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   return (
     <div className="editorial-shell font-sans antialiased">
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <div className="site-topbar">
-        <Sparkles className="w-3.5 h-3.5" />
-        <span>A little learning. A useful discovery. A step ahead.</span>
-      </div>
+      {!user && (
+        <div className="site-topbar">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>A little learning. A useful discovery. A step ahead.</span>
+        </div>
+      )}
+      <div ref={sentinelRef} className="header-sentinel" aria-hidden="true" />
 
-      <header className="site-header">
+      <header className="site-header" data-scrolled={isScrolled}>
         <div className="site-header__inner">
           <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="brand-lockup select-none">
             <span className="brand-mark" aria-hidden="true">
@@ -101,88 +120,24 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </span>
           </Link>
 
-          <nav className="desktop-nav" aria-label="Primary navigation">
-            {navItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                aria-current={isActive(item.activePaths ?? item.to) ? 'page' : undefined}
-                className={`nav-link ${isActive(item.activePaths ?? item.to) ? 'nav-link--active' : ''}`}
-              >
-                {item.label}
-              </Link>
-            ))}
-            {user && (
-              <Link
-                to="/bookmarks"
-                className={`nav-link nav-link--icon ${isActive('/bookmarks') ? 'nav-link--active' : ''}`}
-              >
-                <Bookmark className="w-3.5 h-3.5" />
-                Bookmarks
-              </Link>
-            )}
-          </nav>
+          <div className="desktop-nav-wrap">
+            <PrimaryNav
+              items={primaryNavItems.map((item) => ({ to: item.to, label: item.label, active: isActive(item.activePaths ?? item.to) }))}
+            />
+          </div>
 
-          <div className="desktop-actions">
+          <div className="desktop-actions header-tools">
             <StreakBadge />
             {user && <NotificationBell />}
             <ThemeToggle />
             {user ? (
-              <div className="account-cluster">
-                {user.role === 'Admin' && (
-                  <Link
-                    to="/admin"
-                    className="admin-chip"
-                    id="admin-dashboard-btn"
-                  >
-                    <ShieldAlert className="w-3.5 h-3.5" />
-                    Admin Area
-                  </Link>
-                )}
-
-                <Link
-                  to="/settings"
-                  className="utility-chip"
-                  title="Interests settings"
-                >
-                  <Sliders className="w-3.5 h-3.5" />
-                  Interests
-                </Link>
-
-                <div className="account-pill">
-                  <div className="account-avatar">
-                    <span>
-                      {user.fullName.substring(0, 2)}
-                    </span>
-                  </div>
-                  <div>
-                    <p>{user.fullName}</p>
-                    <span>{user.role}</span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleLogout}
-                  className="icon-button icon-button--danger"
-                  title="Sign Out"
-                  aria-label="Sign out"
-                  type="button"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
+              <AccountMenu fullName={user.fullName} role={user.role} isAdmin={user.role === 'Admin'} onSignOut={handleLogout} />
             ) : (
               <div className="auth-actions">
-                <Link
-                  to="/login"
-                  className="auth-link"
-                >
+                <Link to="/login" className="auth-link">
                   Sign In
                 </Link>
-                <Link
-                  to="/register"
-                  className="btn-primary btn-primary--small"
-                >
+                <Link to="/register" className="btn-primary btn-primary--small">
                   Register
                 </Link>
               </div>

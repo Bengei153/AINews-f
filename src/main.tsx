@@ -10,6 +10,10 @@ import './styles/experience.css';
 import './styles/benchmarks.css';
 import './styles/studio.css';
 import './styles/ux-refresh.css';
+import './styles/glass.css';
+import './styles/header.css';
+import './styles/tailwind-scoped.css';
+import './styles/bklit.css';
 import App from './App';
 
 const rootElement = document.getElementById('root');

@@ -3,10 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { getAdminAnalytics, AnalyticsDailyPoint, TopContent } from '../api/analytics';
+import { curveMonotoneX } from 'd3-shape';
+import { getAdminAnalytics, TopContent } from '../api/analytics';
+import { AreaChart, Area, BarChart, Bar, BarXAxis, Grid, XAxis, ChartTooltip } from '../vendor/bklit';
+import CountUp from './reactbits/CountUp';
 import { Loader2, RefreshCw } from 'lucide-react';
 
 const RANGES = [7, 30, 90] as const;
@@ -17,71 +20,6 @@ const formatDay = (iso: string) => {
 };
 
 const number = (n: number) => n.toLocaleString();
-
-// --- Line chart -------------------------------------------------------------
-
-interface LineChartProps {
-  data: AnalyticsDailyPoint[];
-  series: { key: 'visitors' | 'views' | 'signups'; label: string; className: string }[];
-}
-
-// A small hand-drawn SVG chart: no chart library to install, and it follows the light/dark theme through CSS.
-const LineChart: React.FC<LineChartProps> = ({ data, series }) => {
-  const W = 720;
-  const H = 260;
-  const pad = { top: 16, right: 16, bottom: 32, left: 44 };
-  const innerW = W - pad.left - pad.right;
-  const innerH = H - pad.top - pad.bottom;
-
-  const max = Math.max(1, ...data.flatMap((d) => series.map((s) => d[s.key])));
-  // Round the top of the scale up to a tidy number so the gridlines read cleanly.
-  const magnitude = Math.pow(10, Math.floor(Math.log10(max)));
-  const niceMax = Math.ceil(max / magnitude) * magnitude;
-
-  const x = (i: number) => pad.left + (data.length <= 1 ? innerW / 2 : (i / (data.length - 1)) * innerW);
-  const y = (v: number) => pad.top + innerH - (v / niceMax) * innerH;
-
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(niceMax * t));
-  const labelIdx = data.length <= 1 ? [0] : [0, Math.floor((data.length - 1) / 2), data.length - 1];
-
-  return (
-    <svg className="analytics-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Daily ${series.map((s) => s.label).join(' and ')}`}>
-      {ticks.map((t) => (
-        <g key={t}>
-          <line className="analytics-chart__grid" x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} />
-          <text className="analytics-chart__tick" x={pad.left - 8} y={y(t) + 4} textAnchor="end">
-            {number(t)}
-          </text>
-        </g>
-      ))}
-
-      {labelIdx.map((i) => (
-        <text key={i} className="analytics-chart__tick" x={x(i)} y={H - 10} textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}>
-          {formatDay(data[i].date)}
-        </text>
-      ))}
-
-      {series.map((s) => (
-        <polyline
-          key={s.key}
-          className={`analytics-chart__line ${s.className}`}
-          fill="none"
-          points={data.map((d, i) => `${x(i).toFixed(1)},${y(d[s.key]).toFixed(1)}`).join(' ')}
-        />
-      ))}
-
-      {/* One invisible column per day carries the hover/tap tooltip with the exact numbers. */}
-      {data.map((d, i) => {
-        const colW = innerW / Math.max(1, data.length - 1);
-        return (
-          <rect key={d.date} className="analytics-chart__hit" x={x(i) - colW / 2} y={pad.top} width={colW} height={innerH}>
-            <title>{`${formatDay(d.date)}: ${series.map((s) => `${number(d[s.key])} ${s.label.toLowerCase()}`).join(', ')}`}</title>
-          </rect>
-        );
-      })}
-    </svg>
-  );
-};
 
 // --- Top-N list -------------------------------------------------------------
 
@@ -126,10 +64,13 @@ const TopList: React.FC<TopListProps> = ({ title, unit, rows, basePath }) => {
   );
 };
 
-const Stat: React.FC<{ label: string; value: string; note?: string }> = ({ label, value, note }) => (
+const Stat: React.FC<{ label: string; value: number; prefix?: string; note?: string }> = ({ label, value, prefix, note }) => (
   <div className="analytics-stat">
     <span className="analytics-stat__label">{label}</span>
-    <strong className="analytics-stat__value">{value}</strong>
+    <strong className="analytics-stat__value">
+      {/* React Bits CountUp: the number counts up once when it scrolls into view (and respects reduced motion). */}
+      <CountUp to={value} prefix={prefix} separator="," duration={1.1} trigger="view" />
+    </strong>
     {note && <span className="analytics-stat__note">{note}</span>}
   </div>
 );
@@ -144,6 +85,16 @@ export const AnalyticsDashboardPanel: React.FC = () => {
     queryFn: () => getAdminAnalytics(days),
     staleTime: 60_000,
   });
+
+  // Bklit wants real Dates for time axes, and short text labels for the bars.
+  const trafficData = useMemo(
+    () => (data?.daily ?? []).map((d) => ({ date: new Date(`${d.date}T00:00:00Z`), visitors: d.visitors, views: d.views })),
+    [data]
+  );
+  const signupData = useMemo(
+    () => (data?.daily ?? []).map((d) => ({ label: new Date(`${d.date}T00:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }), signups: d.signups })),
+    [data]
+  );
 
   return (
     <div className="analytics">
@@ -188,14 +139,15 @@ export const AnalyticsDashboardPanel: React.FC = () => {
           </p>
 
           <div className="analytics-stats">
-            <Stat label="Unique visitors" value={number(data.totals.uniqueVisitors)} note={`last ${data.days} days`} />
-            <Stat label="Page views" value={number(data.totals.pageViews)} note="articles, videos, guides" />
-            <Stat label="New members" value={number(data.totals.newUsers)} note={`${number(data.totals.totalUsers)} in total`} />
-            <Stat label="Reactions" value={number(data.totals.reactions)} note="on articles" />
-            <Stat label="Premium members" value={number(data.totals.activePremiumUsers)} note="active now" />
+            <Stat label="Unique visitors" value={data.totals.uniqueVisitors} note={`last ${data.days} days`} />
+            <Stat label="Page views" value={data.totals.pageViews} note="articles, videos, guides" />
+            <Stat label="New members" value={data.totals.newUsers} note={`${number(data.totals.totalUsers)} in total`} />
+            <Stat label="Reactions" value={data.totals.reactions} note="on articles" />
+            <Stat label="Premium members" value={data.totals.activePremiumUsers} note="active now" />
             <Stat
               label="Revenue"
-              value={`₦${number(Math.round(data.totals.revenueNgn))}`}
+              value={Math.round(data.totals.revenueNgn)}
+              prefix="₦"
               note={`${number(data.totals.successfulPayments)} successful payment${data.totals.successfulPayments === 1 ? '' : 's'}`}
             />
           </div>
@@ -208,20 +160,29 @@ export const AnalyticsDashboardPanel: React.FC = () => {
                 <span className="analytics-legend__item analytics-legend__item--views">Page views</span>
               </div>
             </div>
-            <LineChart
-              data={data.daily}
-              series={[
-                { key: 'visitors', label: 'Visitors', className: 'analytics-chart__line--visitors' },
-                { key: 'views', label: 'Page views', className: 'analytics-chart__line--views' },
-              ]}
-            />
+            <div className="analytics-chart-box">
+              <AreaChart data={trafficData} xDataKey="date" aspectRatio="3.2 / 1" animationDuration={900}>
+                <Grid horizontal />
+                <Area dataKey="views" curve={curveMonotoneX} stroke="var(--chart-line-secondary)" fill="var(--chart-line-secondary)" fillOpacity={0.22} strokeWidth={2} />
+                <Area dataKey="visitors" curve={curveMonotoneX} strokeWidth={2.5} fillOpacity={0.3} />
+                <XAxis />
+                <ChartTooltip />
+              </AreaChart>
+            </div>
           </section>
 
           <section className="analytics-card">
             <div className="analytics-card__row">
               <h3 className="analytics-card__title">New members per day</h3>
             </div>
-            <LineChart data={data.daily} series={[{ key: 'signups', label: 'New members', className: 'analytics-chart__line--signups' }]} />
+            <div className="analytics-chart-box">
+              <BarChart data={signupData} xDataKey="label" aspectRatio="4 / 1">
+                <Grid horizontal />
+                <Bar dataKey="signups" fill="var(--chart-line-primary)" lineCap="round" />
+                <BarXAxis />
+                <ChartTooltip />
+              </BarChart>
+            </div>
           </section>
 
           <div className="analytics-grid">

@@ -627,37 +627,6 @@
   color: #fbbf24;
 }
 
-.analytics-chart {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.analytics-chart__grid {
-  stroke: var(--line-soft);
-  stroke-width: 1;
-}
-
-.analytics-chart__tick {
-  fill: var(--ink-muted);
-  font-size: 11px;
-}
-
-.analytics-chart__line {
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.analytics-chart__hit {
-  fill: transparent;
-}
-
-.analytics-chart__hit:hover {
-  fill: var(--brand-green-soft);
-}
-
 .analytics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
@@ -755,4 +724,16 @@
   margin: 0;
   font-size: 0.88rem;
   color: var(--ink-body);
+}
+
+/* Bklit chart container: the charts size themselves to the width they're given. */
+.analytics-chart-box {
+  width: 100%;
+  min-height: 12rem;
+}
+
+.onboarding__rive {
+  width: 100%;
+  max-width: 14rem;
+  aspect-ratio: 1;
 }

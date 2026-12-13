@@ -23,7 +23,10 @@ import { EarnStoryDiscoveryPanel } from '../../components/EarnStoryDiscoveryPane
 import { PremiumSubscribersPanel } from '../../components/PremiumSubscribersPanel';
 import { BenchmarksAdminPanel } from '../../components/BenchmarksAdminPanel';
 import { AnnouncementAdminPanel } from '../../components/AnnouncementAdminPanel';
-import { AnalyticsDashboardPanel } from '../../components/AnalyticsDashboardPanel';
+// Loaded only when an admin opens the Analytics tab: the charts (and their libraries) stay out of the Admin page's own download.
+const AnalyticsDashboardPanel = React.lazy(() =>
+  import('../../components/AnalyticsDashboardPanel').then((module) => ({ default: module.AnalyticsDashboardPanel }))
+);
 import { ShieldCheck, Layers, Clipboard, Radio, Calendar, Plus, ExternalLink, Sliders, CheckSquare, Sparkles, Loader2, BookOpen, Mail, GraduationCap, Trash2, PlayCircle, Search, Cpu } from 'lucide-react';
 import { DifficultyLevel, AiProvider, AiTask } from '../../types/api';
 
@@ -1907,7 +1910,9 @@ export const AdminPage: React.FC = () => {
       {/* TAB 11: Analytics */}
       {activeTab === 'analytics' && (
         <div className="mt-8">
-          <AnalyticsDashboardPanel />
+          <React.Suspense fallback={<p className="analytics-empty" role="status">Loading the charts…</p>}>
+            <AnalyticsDashboardPanel />
+          </React.Suspense>
         </div>
       )}
 

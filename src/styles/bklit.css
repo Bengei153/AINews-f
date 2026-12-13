@@ -1,0 +1,53 @@
+/*
+ * Chart colours for the Bklit chart components, mapped onto this site's own tokens so the charts look native
+ * in light and dark. (Bklit reads these --chart-* and shadcn-style variables.)
+ */
+:root {
+  --background: var(--surface-card);
+  --foreground: var(--ink-strong);
+  --popover: var(--surface-card);
+  --popover-foreground: var(--ink-strong);
+  --muted: var(--surface-soft);
+  --muted-foreground: var(--ink-muted);
+  --border: var(--line-soft);
+  --radius-xl: 1rem;
+
+  --chart-1: #0a8a70;
+  --chart-2: #d97706;
+  --chart-3: #6d5bd0;
+  --chart-4: #4b8fa8;
+  --chart-5: #3b3f3d;
+  --chart-positive: #0a8a70;
+  --chart-negative: #c2410c;
+
+  --chart-background: var(--surface-soft);
+  --chart-foreground: var(--ink-body);
+  --chart-foreground-muted: var(--line-strong);
+  --chart-line-primary: var(--chart-1);
+  --chart-line-secondary: var(--chart-2);
+  --chart-crosshair: var(--ink-muted);
+  --chart-grid: var(--line-soft);
+  --chart-label: var(--ink-muted);
+  --chart-tooltip-background: var(--surface-card);
+  --chart-tooltip-foreground: var(--ink-strong);
+  --chart-tooltip-muted: var(--ink-muted);
+  --chart-indicator-color: var(--chart-1);
+  --chart-indicator-secondary-color: var(--line-strong);
+  --chart-marker-background: var(--surface-card);
+  --chart-marker-border: var(--line-strong);
+  --chart-marker-foreground: var(--ink-strong);
+  --chart-segment-background: rgba(10, 138, 112, 0.06);
+  --chart-segment-line: rgba(10, 138, 112, 0.3);
+}
+
+:root[data-theme='dark'] {
+  --chart-1: #3fd1b0;
+  --chart-2: #fbbf24;
+  --chart-3: #a699ff;
+  --chart-4: #7fc4dc;
+  --chart-5: #d4d8d6;
+  --chart-positive: #3fd1b0;
+  --chart-negative: #ff9b6b;
+  --chart-segment-background: rgba(63, 209, 176, 0.08);
+  --chart-segment-line: rgba(63, 209, 176, 0.35);
+}
