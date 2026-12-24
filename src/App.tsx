@@ -7,6 +7,9 @@ import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './store/authStore';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { DownloadPage } from './pages/DownloadPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { Layout } from './components/Layout';
 import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
 
@@ -71,12 +74,13 @@ const queryClient = new QueryClient({
 });
 
 const RouteLoader = () => (
-  <div className="flex min-h-[45vh] items-center justify-center">
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-stone-200 bg-white px-6 py-5 shadow-sm">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent"></div>
-      <p className="text-xs font-bold uppercase tracking-wider text-stone-500">Loading workspace</p>
-    </div>
+  <div className="route-loader" role="status" aria-label="Loading page">
+    <span /><span /><span />
   </div>
+);
+
+const PageBoundary = ({ children }: { children: React.ReactNode }) => (
+  <ErrorBoundary resetKey={useLocation().pathname}>{children}</ErrorBoundary>
 );
 
 const ScrollToTop = () => {
@@ -96,6 +100,7 @@ export default function App() {
         <ScrollToTop />
         <AuthProvider>
           <Layout>
+            <PageBoundary>
             <Suspense fallback={<RouteLoader />}>
               <Routes>
                 {/* Public Routes */}
@@ -198,11 +203,13 @@ export default function App() {
                 />
 
                 {/* Catch-all Fallback */}
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="/download" element={<DownloadPage />} />
+                <Route path="*" element={<NotFoundPage />} />
 
                 <Route path="/benchmarks" element={<BenchmarksPage />} />
               </Routes>
             </Suspense>
+            </PageBoundary>
           </Layout>
         </AuthProvider>
       </BrowserRouter>

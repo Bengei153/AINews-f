@@ -282,6 +282,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </nav>
       <footer className="site-footer">
         <div className="site-footer__inner">
+          <a href="/download">Get the Android app</a>
           <div className="footer-grid">
             <div className="footer-brand">
               <span className="brand-name brand-name--footer font-serif">

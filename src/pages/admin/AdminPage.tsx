@@ -22,6 +22,7 @@ import { AiToolDiscoveryPanel } from '../../components/AiToolDiscoveryPanel';
 import { EarnStoryDiscoveryPanel } from '../../components/EarnStoryDiscoveryPanel';
 import { PremiumSubscribersPanel } from '../../components/PremiumSubscribersPanel';
 import { BenchmarksAdminPanel } from '../../components/BenchmarksAdminPanel';
+import { AppReleasePanel } from '../../components/AppReleasePanel';
 import { AnnouncementAdminPanel } from '../../components/AnnouncementAdminPanel';
 // Loaded only when an admin opens the Analytics tab: the charts (and their libraries) stay out of the Admin page's own download.
 const AnalyticsDashboardPanel = React.lazy(() =>
@@ -48,7 +49,7 @@ const primaryButtonClass =
 
 export const AdminPage: React.FC = () => {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState<'queue' | 'article' | 'tool' | 'earn-story' | 'premium' | 'taxonomy' | 'tutorial' | 'video' | 'course' | 'ai-settings' | 'ingestion' | 'benchmarks' | 'announcements' | 'analytics'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'article' | 'tool' | 'earn-story' | 'premium' | 'taxonomy' | 'tutorial' | 'video' | 'course' | 'ai-settings' | 'ingestion' | 'benchmarks' | 'announcements' | 'analytics' | 'app'>('queue');
   const [focusRunId, setFocusRunId] = useState<string | null>(null);
   const clearFocusRun = useCallback(() => setFocusRunId(null), []);
 
@@ -634,6 +635,10 @@ export const AdminPage: React.FC = () => {
 
       {/* Tabs navigation panel */}
       <div className="flex border border-stone-200 bg-white rounded-xl p-1 gap-1 overflow-x-auto shadow-sm" role="tablist" aria-label="Admin sections">
+        <button type="button" role="tab" aria-selected={activeTab === 'app'} onClick={() => setActiveTab('app')}
+          className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg whitespace-nowrap ${activeTab === 'app' ? 'bg-stone-900 text-white' : 'text-stone-500 hover:bg-stone-50'}`}>
+          Android app
+        </button>
         <button
           onClick={() => setActiveTab('queue')}
           className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg whitespace-nowrap transition-colors ${
@@ -833,6 +838,7 @@ export const AdminPage: React.FC = () => {
       </div>
 
       {/* TAB 1: AI QUEUE / DRAFT LISTINGS */}
+      {activeTab === 'app' && <AppReleasePanel />}
       {activeTab === 'queue' && (
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">

@@ -3295,3 +3295,15 @@ a.shared-content-chip:hover {
 @media (prefers-reduced-motion: reduce) {
   .ingestion__btn-icon--spin, .ingestion-badge__spinner { animation: none; }
 }
+
+/* Keyboard focus, page loader, recovery and 404 screens */
+:where(a, button, input, select, textarea, [tabindex="0"]):focus-visible { outline: 2px solid #059669; outline-offset: 2px; }
+.route-loader { min-height: 45vh; max-width: 720px; margin: 0 auto; padding: 48px 24px; display: grid; gap: 16px; align-content: start; opacity: 0; animation: loader-in .2s .25s forwards; }
+.route-loader span { height: 18px; border-radius: 6px; background: currentColor; opacity: .09; }
+.route-loader span:first-child { height: 40px; width: 60%; }
+.route-loader span:last-child { width: 80%; }
+@keyframes loader-in { to { opacity: 1; } }
+.state-screen { min-height: 55vh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 32px 24px; text-align: center; }
+.state-screen h1 { font-size: 2rem; margin: 0; }
+.state-screen p { max-width: 44ch; margin: 0; opacity: .75; }
+.state-screen a, .state-screen button { min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border: 1px solid currentColor; border-radius: 10px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
