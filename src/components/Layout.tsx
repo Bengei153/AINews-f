@@ -6,7 +6,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../store/authStore';
-import { Sparkles, Bookmark, LogOut, Menu, X, ShieldAlert, Sliders, Moon, Sun, ArrowUpRight, Download } from 'lucide-react';
+import { Sparkles, Bookmark, LogOut, Menu, X, ShieldAlert, Sliders, Moon, Sun, ArrowUpRight } from 'lucide-react';
 import { NewsletterSignup } from './NewsletterSignup';
 import { StreakBadge } from './StreakBadge';
 import { NotificationBell } from './NotificationBell';
@@ -76,10 +76,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     { to: '/projects', label: 'Projects', activePaths: ['/projects', '/create', '/my-pages'] },
     { to: '/showcase', label: 'Community' },
     { to: '/benchmarks', label: 'Benchmarks' },
+    { to: '/download', label: 'Android app' },
   ];
 
   // Five links stay in the header bar; Make Money and Benchmarks sit under "More" (see PrimaryNav).
-  const primaryNavItems = navItems.filter((item) => item.to !== '/make-money' && item.to !== '/benchmarks');
+  const primaryNavItems = navItems.filter((item) => item.to !== '/make-money' && item.to !== '/benchmarks' && item.to !== '/download');
 
   const ThemeToggle = ({ compact = false }: { compact?: boolean }) => (
     <button
@@ -127,10 +128,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </div>
 
           <div className="desktop-actions header-tools">
-            <Link to="/download" className="header-get-app">Get Android app</Link>
-            <Link to="/download" className="get-app" onClick={() => setIsMobileMenuOpen(false)}>
-              <Download size={16} aria-hidden="true" /> Get app
-            </Link>
             <StreakBadge />
             {user && <NotificationBell />}
             <ThemeToggle />
@@ -149,9 +146,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </div>
 
           <div className="mobile-actions">
-            <Link to="/download" className="get-app" onClick={() => setIsMobileMenuOpen(false)}>
-              <Download size={16} aria-hidden="true" /> Get app
-            </Link>
             {user && <NotificationBell />}
             {user && user.role === 'Admin' && (
               <Link
@@ -192,7 +186,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             onClick={(e) => e.stopPropagation()}
           >
             <div className="drawer-heading"><span className="font-serif">Follow your curiosity.</span><button type="button" className="icon-button" aria-label="Close navigation" onClick={() => setIsMobileMenuOpen(false)}><X size={22} aria-hidden="true" /></button></div>
-            <Link to="/download" onClick={() => setIsMobileMenuOpen(false)} className="mobile-nav-link">Get Android app</Link>
             {navItems.map((item) => (
               <Link
                 key={item.to}
@@ -290,7 +283,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </nav>
       <footer className="site-footer">
         <div className="site-footer__inner">
-          <Link to="/download">Get the Android app (iOS coming soon)</Link>
           <div className="footer-grid">
             <div className="footer-brand">
               <span className="brand-name brand-name--footer font-serif">
@@ -320,6 +312,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <div className="footer-status">
                 <Link to="/projects">Hands-on projects</Link>
                 <Link to="/showcase">Meet the community</Link>
+                <Link to="/download">Get the Android app</Link>
               </div>
             </div>
           </div>

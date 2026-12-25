@@ -3308,17 +3308,14 @@ a.shared-content-chip:hover {
 .state-screen p { max-width: 44ch; margin: 0; opacity: .75; }
 .state-screen a, .state-screen button { min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border: 1px solid currentColor; border-radius: 10px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 
-.get-app { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #047857; color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; }
-.get-app:hover { background: #065f46; }
 
 /* Android app page */
-.get-app { max-width: 760px; margin: 0 auto; padding: 48px 20px; display: grid; gap: 24px; }
-.get-app header { display: grid; justify-items: center; gap: 16px; text-align: center; padding-bottom: 24px; }
-.get-app h1 { font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.1; margin: 0; }
-.get-app h2 { font-size: 1.35rem; margin: 0 0 12px; }
-.get-app section { border: 1px solid rgb(128 128 128 / .3); border-radius: 16px; padding: 24px; }
-.get-app ol { list-style: decimal; padding-left: 20px; display: grid; gap: 10px; }
-.get-app__badge { border: 1px solid #059669; border-radius: 999px; padding: 6px 14px; font-size: .8rem; font-weight: 700; }
-.get-app__button { background: #047857; color: #fff; font-weight: 700; padding: 15px 28px; border-radius: 12px; }
-.get-app__notes { white-space: pre-line; }
-.header-get-app { font-size: .85rem; font-weight: 700; white-space: nowrap; border: 1px solid currentColor; border-radius: 999px; padding: 7px 14px; }
+.app-page { max-width: 760px; margin: 0 auto; padding: 48px 20px; display: grid; gap: 24px; }
+.app-page header { display: grid; justify-items: center; gap: 16px; text-align: center; padding-bottom: 24px; }
+.app-page h1 { font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.1; margin: 0; }
+.app-page h2 { font-size: 1.35rem; margin: 0 0 12px; }
+.app-page section { border: 1px solid rgb(128 128 128 / .3); border-radius: 16px; padding: 24px; }
+.app-page ol { list-style: decimal; padding-left: 20px; display: grid; gap: 10px; }
+.app-page__badge { border: 1px solid #059669; border-radius: 999px; padding: 6px 14px; font-size: .8rem; font-weight: 700; }
+.app-page__button { background: #047857; color: #fff; font-weight: 700; padding: 15px 28px; border-radius: 12px; }
+.app-page__notes { white-space: pre-line; }

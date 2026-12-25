@@ -5,7 +5,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BarChart3, Banknote, ChevronDown } from 'lucide-react';
+import { BarChart3, Banknote, ChevronDown, Smartphone } from 'lucide-react';
 import { MenuPopover, preloadMenuPopover } from './MenuPopoverLazy';
 import { useDismiss } from './useDismiss';
 
@@ -18,6 +18,7 @@ export interface PrimaryNavItem {
 const MORE_ITEMS = [
   { to: '/make-money', label: 'Make Money', hint: 'Real ways people earn with AI', icon: Banknote },
   { to: '/benchmarks', label: 'Benchmarks', hint: 'How the top AI models compare', icon: BarChart3 },
+  { to: '/download', label: 'Android app', hint: 'Android only. iOS coming soon', icon: Smartphone },
 ];
 
 /**
