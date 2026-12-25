@@ -12,6 +12,7 @@ export const ONBOARDING_STEPS = [
   { id: 'tool', title: 'Try an AI tool', hint: 'Visit the Spotlight tool, or browse the directory for your field.', to: '/tools' },
   { id: 'mark', title: 'Chat with Mark', hint: 'Tell Mark what you built. Your first messages are free.', to: '/create' },
   { id: 'save', title: 'Save something for later', hint: 'Bookmark an article so it is waiting in your profile.', to: '/articles' },
+  { id: 'app', title: 'Get the Android app', hint: 'Android only for now. iOS is coming soon.', to: '/download' },
 ] as const;
 
 export type OnboardingStepId = (typeof ONBOARDING_STEPS)[number]['id'];

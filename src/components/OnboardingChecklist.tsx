@@ -89,7 +89,7 @@ export const OnboardingChecklist: React.FC = () => {
           <p>
             {isComplete
               ? 'You have tried everything that matters. Hide this guide whenever you like; you can replay it from Settings.'
-              : 'Four small steps. Each one takes about a minute, and you can skip any of them.'}
+              : 'Five small steps. Each one takes about a minute, and you can skip any of them.'}
           </p>
         </div>
         <button type="button" className="onboarding__close" onClick={dismiss} aria-label="Hide the quick start guide">
