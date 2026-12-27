@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -105,6 +106,9 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool }) => {
           <span>{tool.pricing}</span>
         </div>
 
+        {tool.isFeaturedToday ? (
+          <Link to={`/tools/${tool.slug}`} className="tool-card__link"><span>Explore</span></Link>
+        ) : (
         <a
           href={tool.websiteUrl}
           target="_blank"
@@ -118,6 +122,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool }) => {
           <span>Visit</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </a>
+        )}
       </div>
 
       {canSpotlight && (

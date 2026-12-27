@@ -1,3 +1,4 @@
+import { ToolDetailPage } from './pages/ToolDetailPage';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -107,6 +108,7 @@ export default function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/articles" element={<ArticlesPage />} />
                 <Route path="/articles/:slug" element={<ArticleDetailPage />} />
+                <Route path="/tools/:slug" element={<ToolDetailPage />} />
                 <Route path="/tools" element={<ToolsPage />} />
                 <Route path="/tutorials" element={<Navigate to="/tools" replace />} />
                 <Route path="/guides" element={<TutorialsPage />} />

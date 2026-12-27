@@ -1,3 +1,4 @@
+import { SpotlightPanel } from '../../components/SpotlightPanel';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -1135,6 +1136,7 @@ export const AdminPage: React.FC = () => {
       )}
 
       {/* TAB 3: COMPOSE AI SPOTLIGHT TOOL */}
+      {activeTab === 'tool' && <SpotlightPanel />}
       {activeTab === 'tool' && (
         <section className="bg-white border border-stone-200 rounded-2xl p-4 sm:p-6 shadow-sm space-y-6 max-w-2xl">
           <div className="border-b border-stone-100 pb-3">
