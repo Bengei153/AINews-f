@@ -106,7 +106,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool }) => {
           <span>{tool.pricing}</span>
         </div>
 
-        {tool.isFeaturedToday ? (
+        {tool.isFeaturedToday || (tool as any).affiliateUrl || (tool as any).details ? (
           <Link to={`/tools/${tool.slug}`} className="tool-card__link"><span>Explore</span></Link>
         ) : (
         <a
