@@ -3319,3 +3319,8 @@ a.shared-content-chip:hover {
 .app-page__badge { border: 1px solid #059669; border-radius: 999px; padding: 6px 14px; font-size: .8rem; font-weight: 700; }
 .app-page__button { background: #047857; color: #fff; font-weight: 700; padding: 15px 28px; border-radius: 12px; }
 .app-page__notes { white-space: pre-line; }
+
+.today{max-width:36rem;margin:0 auto;padding:2rem 1rem}
+.today__list{list-style:none;padding:0;display:grid;gap:1rem}
+.today__item{display:grid;gap:.5rem;padding:1.25rem;border:1px solid rgba(127,127,127,.3);border-radius:14px}
+.today__action,.today-link{min-height:44px;justify-self:start;display:inline-flex;align-items:center;padding:0 1rem;border:1px solid currentColor;border-radius:10px;background:none;color:inherit;cursor:pointer}

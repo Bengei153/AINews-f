@@ -106,6 +106,7 @@ export const HomePage: React.FC = () => {
       <DiscoveryHero article={visibleRecentArticles[0]} />
       {/* Members see one thing at a time: the quick-start guide until they hide it, then their learning progress.
           The "where to begin" journey cards are for people who haven't signed up yet. */}
+      {user && <Link className="today-link" to="/today">Today’s 3-minute brief</Link>}
       {user && (showGuide ? <OnboardingChecklist /> : <LearningProgress />)}
       {!user && <DiscoveryPaths />}
 

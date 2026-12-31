@@ -8,6 +8,7 @@
 // on the same browser gets its own guide.
 
 export const ONBOARDING_STEPS = [
+  { id: 'join', title: 'Create your account', hint: 'Done. You are in.', to: '/' },
   { id: 'read', title: 'Read your first article', hint: 'Open any story. Reading counts the moment the page loads.', to: '/articles' },
   { id: 'tool', title: 'Try an AI tool', hint: 'Visit the Spotlight tool, or browse the directory for your field.', to: '/tools' },
   { id: 'mark', title: 'Chat with Mark', hint: 'Tell Mark what you built. Your first messages are free.', to: '/create' },
@@ -22,7 +23,7 @@ export interface OnboardingState {
   dismissed: boolean;
 }
 
-const EMPTY: OnboardingState = { done: [], dismissed: false };
+const EMPTY: OnboardingState = { done: ['join'], dismissed: false };
 const EVENT = 'aibrief:onboarding';
 const TIP_PREFIX = 'aibrief_tip_';
 
@@ -50,7 +51,7 @@ export const parseOnboarding = (raw: string): OnboardingState => {
     const parsed = JSON.parse(raw);
     const known = new Set<string>(ONBOARDING_STEPS.map((s) => s.id));
     return {
-      done: Array.isArray(parsed?.done) ? parsed.done.filter((id: unknown) => typeof id === 'string' && known.has(id)) : [],
+      done: ['join', ...(Array.isArray(parsed?.done) ? parsed.done.filter((id: unknown) => typeof id === 'string' && id !== 'join' && known.has(id)) : [])],
       dismissed: parsed?.dismissed === true,
     };
   } catch {
